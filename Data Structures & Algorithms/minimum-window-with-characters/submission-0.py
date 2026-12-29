@@ -1,16 +1,33 @@
 class Solution:
     def minWindow(self, s: str, t: str) -> str:
-        if len(s) < len(t):
-            return ""
+        if t == "": return ""
 
-        left = 0
-        min_window = s
-        t_counter = Counter(t)
+        countT, window = {}, {}
 
-        for right in range(len(t)-1, len(s)+1):
-            while Counter(s[left:right]) >= t_counter:
-                if right-left < len(min_window):
-                    min_window = s[left:right]
-                left += 1
+        for c in t:
+            countT[c] = 1 + countT.get(c, 0)
 
-        return min_window
+        have, need = 0, len(countT)
+        res, resLen = [-1, -1], float('inf')
+        l=0
+
+        for r in range(len(s)):
+            c = s[r]
+            window[c] = 1 + window.get(c, 0)
+
+            if c in countT and window[c] == countT[c]:
+                have += 1
+
+            while have == need:
+                if (r-l+1) < resLen:
+                    res = [l,r]
+                    resLen = (r-l+1)
+
+                window[s[l]] -= 1
+                if s[l] in countT and window[s[l]] < countT[s[l]]:
+                    have -= 1
+
+                l+=1
+                l,r=res
+
+            return s[l:r+1] if resLen != float('inf') else ""
